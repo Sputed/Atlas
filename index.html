@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Custom CodeAI — Text & Web Learning Studio</title>
+  <title>Atlas — Self-Learning Coding AI (GitHub Edition)</title>
   <style>
     :root {
       --bg: #0d1117; --panel: #161b22; --border: #30363d;
-      --text: #e6edf3; --muted: #8b949e; --accent: #2f81f7; --green: #238636; --purple: #8957e5;
+      --text: #e6edf3; --muted: #8b949e; --accent: #2f81f7; --green: #238636; --purple: #8957e5; --red: #da3633;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); display: flex; height: 100vh; }
@@ -28,8 +28,10 @@
     button:hover { opacity: 0.9; }
     button.green { background: var(--green); }
     button.purple { background: var(--purple); }
+    button.red { background: var(--red); }
     button.outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-    .row { display: flex; gap: 6px; }
+    button.sm { padding: 4px 8px; font-size: 0.76rem; width: auto; }
+    .row { display: flex; gap: 6px; align-items: center; }
     .key-box {
       background: #010409; padding: 8px; border-radius: 6px; border: 1px dashed var(--border);
       font-family: monospace; font-size: 0.75rem; word-break: break-all; margin-top: 6px;
@@ -37,33 +39,37 @@
     hr { border: 0; border-top: 1px solid var(--border); width: 100%; margin: 2px 0; }
     .status-log { font-size: 0.76rem; color: #3fb950; min-height: 16px; }
 
-    /* Main Workspace */
+    /* Chat & Output */
     main { flex: 1; display: flex; flex-direction: column; padding: 18px; gap: 12px; overflow: hidden; }
-    #output {
+    #chatLog {
       flex: 1; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 8px; padding: 20px; overflow-y: auto; line-height: 1.6;
+      border-radius: 8px; padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
     }
+    .msg { padding: 12px 14px; border-radius: 8px; line-height: 1.55; max-width: 88%; }
+    .msg.user { background: #1f2937; align-self: flex-end; border: 1px solid #374151; }
+    .msg.bot { background: #010409; align-self: flex-start; border: 1px solid var(--border); width: 100%; max-width: 100%; }
+    .meta { font-size: 0.75rem; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
     pre {
-      background: #010409; padding: 14px; border-radius: 6px;
-      overflow-x: auto; border: 1px solid var(--border);
+      background: #0d1117; padding: 12px; border-radius: 6px;
+      overflow-x: auto; border: 1px solid var(--border); margin: 8px 0 0 0;
     }
-    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem; }
-    .meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 10px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.86rem; }
+    .fb-bar { display: flex; gap: 6px; margin-top: 10px; align-items: center; flex-wrap: wrap; }
     .input-bar { display: flex; gap: 10px; }
-    .input-bar textarea { height: 66px; resize: none; }
-    .input-bar button { width: 145px; }
+    .input-bar textarea { height: 64px; resize: none; }
+    .input-bar button { width: 140px; }
   </style>
 </head>
 <body>
 
   <aside>
-    <h2>Custom CodeAI <span class="badge" id="skillCount">0 chunks</span></h2>
+    <h2>Atlas Self-Learning AI <span class="badge" id="memBadge">0 items</span></h2>
 
-    <!-- API Key Manager -->
+    <!-- API Key System -->
     <div>
-      <label>API Key (Required to Generate & Train)</label>
+      <label>API Key (Required for SDK & Training)</label>
       <div class="row">
-        <input type="password" id="apiKeyInput" placeholder="sk-gh-..." oninput="saveActiveKey()" />
+        <input type="password" id="apiKeyInput" placeholder="sk-atlas-..." oninput="saveActiveKey()" />
         <button style="width: 95px;" onclick="generateApiKey()">New Key</button>
       </div>
       <div id="keyBanner" class="key-box" style="display:none;"></div>
@@ -71,111 +77,165 @@
 
     <hr />
 
-    <!-- Primary Feature: Learn From Any Text -->
+    <!-- Auto-Learn from Text -->
     <div>
-      <h2 style="font-size:0.95rem; margin-bottom:6px;">Learn From Text (Auto-Parser)</h2>
-      <label>Paste notes, documentation, tutorials, or code below. The AI will automatically extract topics, explanations, and code blocks:</label>
-      <textarea id="rawTextInput" rows="8" placeholder="Paste any text or code here...&#10;&#10;Example:&#10;To reverse a string in Python, use slicing [::-1].&#10;```python&#10;def reverse_str(s):&#10;    return s[::-1]&#10;```"></textarea>
-      <button class="green" style="margin-top:6px;" onclick="learnFromRawText()">Absorb & Learn Text</button>
+      <h2 style="font-size:0.95rem; margin-bottom:6px;">Auto-Learn From Text</h2>
+      <label>Paste notes, code blocks, "X is Y" facts, or Q&A text. Atlas automatically splits, indexes, and learns from it:</label>
+      <textarea id="rawTextInput" rows="7" placeholder="Paste any text here...&#10;&#10;Examples it auto-learns:&#10;Python is an interpreted language.&#10;&#10;How to reverse a list in Python:&#10;```python&#10;rev = my_list[::-1]&#10;```"></textarea>
+      <button class="green" style="margin-top:6px;" onclick="autoLearnText()">Auto-Learn Text</button>
       <div id="textStatus" class="status-log" style="margin-top:4px;"></div>
     </div>
 
     <hr />
 
-    <!-- Wikipedia & Google Web Learning -->
+    <!-- Auto-Learn Toggle & Web Research -->
     <div>
-      <h2 style="font-size:0.95rem; margin-bottom:6px;">Learn from Wikipedia & Google</h2>
-      <div class="row">
-        <input type="text" id="webTopic" placeholder="Topic (e.g. Bubble sort, Lua)" />
-      </div>
+      <h2 style="font-size:0.95rem; margin-bottom:6px;">Self-Learning Settings</h2>
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text);">
+        <input type="checkbox" id="autoWikiToggle" checked style="width:auto;" />
+        Auto-learn from Wikipedia when stuck
+      </label>
       <div class="row" style="margin-top:6px;">
-        <button class="purple" onclick="learnFromWikipedia()">Learn Wikipedia</button>
-        <button class="outline" onclick="searchGoogle()">Search Google</button>
+        <input type="text" id="webTopic" placeholder="Research topic on Google/Wiki..." />
+        <button class="outline sm" onclick="searchGoogle()">Google</button>
       </div>
-      <div id="webStatus" class="status-log" style="margin-top:4px;"></div>
     </div>
 
     <hr />
 
-    <!-- GitHub brain.json Sync -->
+    <!-- GitHub ai_memory.json Sync -->
     <div>
-      <label>GitHub Repository Memory (brain.json)</label>
+      <label>GitHub Memory File (ai_memory.json)</label>
       <div class="row">
-        <button class="outline" onclick="exportBrain()">Download brain.json</button>
-        <button class="outline" onclick="document.getElementById('importFile').click()">Load brain.json</button>
-        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBrain(event)" />
+        <button class="outline" onclick="exportMemory()">Download ai_memory.json</button>
+        <button class="outline" onclick="document.getElementById('importFile').click()">Load JSON</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importMemory(event)" />
       </div>
     </div>
   </aside>
 
   <main>
-    <div id="output">
-      <p style="color:var(--muted);">
-        <strong>How to Train Your AI with Text:</strong><br/>
-        1. Click <strong>New Key</strong> on the top left.<br/>
-        2. Paste any text—a coding tutorial, README, Luau documentation, or mixed notes + code—into the <strong>Learn From Text</strong> box and click <strong>Absorb & Learn Text</strong>.<br/>
-        3. The AI automatically splits your text into knowledge chunks, extracts keywords, detects code blocks, and saves them to its brain.<br/>
-        4. Ask questions or request code in the chat bar below!
-      </p>
+    <div id="chatLog">
+      <div class="msg bot">
+        <div class="meta"><span>Atlas v2 • difflib SequenceMatcher + Auto-Learning</span></div>
+        <div>
+          <strong>Atlas is online!</strong> Click <strong>New Key</strong> on the left to start.<br/>
+          • Say <code>remember &lt;key&gt; is &lt;value&gt;</code> or ask <code>what is &lt;key&gt;?</code><br/>
+          • Paste any tutorial, notes, or code in <strong>Auto-Learn From Text</strong> so Atlas teaches itself.<br/>
+          • Ask any coding or general question—if Atlas doesn't know it, it will <strong>automatically learn it from Wikipedia</strong> or let you teach/reinforce it with 👍 / 👎!
+        </div>
+      </div>
     </div>
     <div class="input-bar">
-      <textarea id="promptInput" placeholder="Ask a question or request code based on what you taught it..."></textarea>
-      <button onclick="runPrompt()">Ask AI</button>
+      <textarea id="promptInput" placeholder="Ask Atlas anything, say 'remember X is Y', or request code..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendPrompt();}"></textarea>
+      <button onclick="sendPrompt()">Send</button>
     </div>
   </main>
 
   <script>
-    const STOP_WORDS = new Set([
-      "the","is","in","at","of","on","and","a","an","to","for","with","that","this",
-      "it","as","are","was","were","be","by","or","from","can","will","how","what",
-      "write","make","create","using","use","into","your","you","we","they"
-    ]);
+    // =========================================================================
+    // 1. EXACT PORT OF PYTHON'S difflib.SequenceMatcher.ratio()
+    // =========================================================================
+    function difflibRatio(a, b) {
+      if (!a && !b) return 1.0;
+      if (!a || !b) return 0.0;
 
-    const DEFAULT_BRAIN = [
-      {
-        language: "Python",
-        intent: "binary search sorted list target index",
-        explanation: "Performs an O(log n) binary search on a sorted list.",
-        code: `def binary_search(arr, target):\n    low, high = 0, len(arr) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1`
+      function getMatchingBlocks(s1, s2) {
+        const blocks = [];
+        const queue = [[0, s1.length, 0, s2.length]];
+        while (queue.length > 0) {
+          const [alo, ahi, blo, bhi] = queue.pop();
+          let bestI = alo, bestJ = blo, bestSize = 0;
+          const j2len = new Map();
+
+          for (let i = alo; i < ahi; i++) {
+            const newJ2len = new Map();
+            for (let j = blo; j < bhi; j++) {
+              if (s1[i] === s2[j]) {
+                const k = (j2len.get(j - 1) || 0) + 1;
+                newJ2len.set(j, k);
+                if (k > bestSize) {
+                  bestI = i - k + 1;
+                  bestJ = j - k + 1;
+                  bestSize = k;
+                }
+              }
+            }
+            j2len.clear();
+            for (const [k, v] of newJ2len) j2len.set(k, v);
+          }
+
+          if (bestSize > 0) {
+            blocks.push([bestI, bestJ, bestSize]);
+            if (alo < bestI && blo < bestJ) queue.push([alo, bestI, blo, bestJ]);
+            if (bestI + bestSize < ahi && bestJ + bestSize < bhi) {
+              queue.push([bestI + bestSize, ahi, bestJ + bestSize, bhi]);
+            }
+          }
+        }
+        return blocks;
       }
-    ];
 
-    class CustomCodeAI {
-      constructor() {
-        this.keys = JSON.parse(localStorage.getItem("gh_codeai_keys") || "{}");
-        this.brain = JSON.parse(localStorage.getItem("gh_codeai_brain") || "null") || [...DEFAULT_BRAIN];
-        this.loadRepoBrain();
+      const matches = getMatchingBlocks(a, b).reduce((sum, blk) => sum + blk[2], 0);
+      return (2.0 * matches) / (a.length + b.length);
+    }
+
+    // =========================================================================
+    // 2. SELF-LEARNING AI ENGINE (Exact Schema: facts, qa_pairs, history)
+    // =========================================================================
+    const DEFAULT_MEMORY = {
+      facts: {
+        "creator": "you",
+        "language": "Python and JavaScript"
+      },
+      qa_pairs: [
+        {
+          prompt: "write a binary search in python",
+          response: "Here is a binary search implementation:\n```python\ndef binary_search(arr, target):\n    low, high = 0, len(arr) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n```",
+          score: 2,
+          updated_at: new Date().toISOString()
+        }
+      ],
+      history: []
+    };
+
+    class SelfLearningAI {
+      constructor(name = "Atlas") {
+        this.name = name;
+        this.keys = JSON.parse(localStorage.getItem("atlas_api_keys") || "{}");
+        this.memory = JSON.parse(localStorage.getItem("atlas_ai_memory") || "null") || structuredClone(DEFAULT_MEMORY);
+        this.loadRepoMemory();
       }
 
-      async loadRepoBrain() {
+      async loadRepoMemory() {
         try {
-          const res = await fetch("./brain.json");
+          const res = await fetch("./ai_memory.json");
           if (res.ok) {
-            const repoData = await res.json();
-            if (Array.isArray(repoData) && repoData.length > 0) {
-              this.brain = repoData;
-              this.saveBrain();
+            const data = await res.json();
+            if (data && data.qa_pairs && data.facts) {
+              this.memory = data;
+              this.saveMemory();
             }
           }
         } catch (_) {}
-        updateSkillBadge();
+        updateMemoryBadge();
       }
 
-      saveBrain() {
-        localStorage.setItem("gh_codeai_brain", JSON.stringify(this.brain));
-        updateSkillBadge();
+      saveMemory() {
+        localStorage.setItem("atlas_ai_memory", JSON.stringify(this.memory));
+        updateMemoryBadge();
       }
 
       saveKeys() {
-        localStorage.setItem("gh_codeai_keys", JSON.stringify(this.keys));
+        localStorage.setItem("atlas_api_keys", JSON.stringify(this.keys));
       }
 
-      createApiKey(label = "GitHub Pages Key") {
+      createApiKey(label = "Atlas GitHub Key") {
         const bytes = new Uint8Array(16);
         crypto.getRandomValues(bytes);
         const hex = Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
-        const key = `sk-gh-${hex}`;
-        this.keys[key] = { label, created: new Date().toISOString(), calls: 0 };
+        const key = `sk-atlas-${hex}`;
+        this.keys[key] = { label, calls: 0 };
         this.saveKeys();
         return key;
       }
@@ -187,181 +247,230 @@
         return true;
       }
 
-      tokenize(text) {
-        const clean = text.toLowerCase();
-        const words = (clean.match(/[a-z0-9_+#]+/g) || []).filter(w => !STOP_WORDS.has(w));
-        const ngrams = [];
-        for (let i = 0; i < clean.length - 2; i++) {
-          const tri = clean.slice(i, i + 3).trim();
-          if (tri.length === 3) ngrams.push(tri);
+      normalize(text) {
+        return text.toLowerCase().trim().replace(/[^\w\s]/g, "");
+      }
+
+      findBestQA(userInput, threshold = 0.68) {
+        const cleanInput = this.normalize(userInput);
+        let bestIdx = null;
+        let bestScore = 0.0;
+
+        this.memory.qa_pairs.forEach((item, idx) => {
+          if ((item.score ?? 1) <= -2) return;
+          const sim = difflibRatio(cleanInput, this.normalize(item.prompt));
+          const weightedScore = sim + Math.min((item.score ?? 0) * 0.02, 0.10);
+          if (weightedScore > bestScore) {
+            bestScore = weightedScore;
+            bestIdx = idx;
+          }
+        });
+
+        if (bestIdx !== null && bestScore >= threshold) {
+          return { idx: bestIdx, score: bestScore };
         }
-        return [...words, ...ngrams];
+        return null;
       }
 
-      extractKeywords(text) {
-        const words = (text.toLowerCase().match(/[a-z0-9_+#]{2,}/g) || [])
-          .filter(w => !STOP_WORDS.has(w));
-        return [...new Set(words)].slice(0, 15).join(" ");
+      learnFact(key, value) {
+        const cleanKey = this.normalize(key);
+        this.memory.facts[cleanKey] = value.trim();
+        this.saveMemory();
+        return `Got it. I'll remember that ${key.trim()} is ${value.trim()}.`;
       }
 
-      vectorize(tokens) {
-        const vec = {};
-        for (const t of tokens) vec[t] = (vec[t] || 0) + 1;
-        return vec;
-      }
-
-      cosineSimilarity(v1, v2) {
-        let dot = 0, mag1 = 0, mag2 = 0;
-        for (const k in v1) {
-          mag1 += v1[k] * v1[k];
-          if (v2[k]) dot += v1[k] * v2[k];
+      learnQA(prompt, response) {
+        const cleanPrompt = this.normalize(prompt);
+        for (let i = 0; i < this.memory.qa_pairs.length; i++) {
+          const item = this.memory.qa_pairs[i];
+          if (this.normalize(item.prompt) === cleanPrompt) {
+            item.response = response.trim();
+            item.score = (item.score ?? 0) + 1;
+            item.updated_at = new Date().toISOString();
+            this.saveMemory();
+            return { message: "Updated my answer for that!", idx: i };
+          }
         }
-        for (const k in v2) mag2 += v2[k] * v2[k];
-        return (mag1 && mag2) ? dot / (Math.sqrt(mag1) * Math.sqrt(mag2)) : 0;
+
+        this.memory.qa_pairs.push({
+          prompt: prompt.trim(),
+          response: response.trim(),
+          score: 1,
+          updated_at: new Date().toISOString()
+        });
+        this.saveMemory();
+        return { message: "Thanks! I've learned that for next time.", idx: this.memory.qa_pairs.length - 1 };
       }
 
-      detectLanguage(text) {
-        if (/def\s+\w+\(|import\s+\w+|elif\s+/.test(text)) return "Python";
-        if (/local\s+\w+|Connect\(function|game:GetService|end\)/.test(text)) return "Lua";
-        if (/function\s+\w+|const\s+\w+|let\s+\w+|=>/.test(text)) return "JavaScript";
-        if (/#include\s+<|std::|int\s+main\s*\(/.test(text)) return "C++";
-        if (/<html|<div|<script|<style/.test(text)) return "HTML";
-        return "Text / Knowledge";
+      reinforce(qaIdx, delta) {
+        if (qaIdx >= 0 && qaIdx < this.memory.qa_pairs.length) {
+          this.memory.qa_pairs[qaIdx].score = (this.memory.qa_pairs[qaIdx].score ?? 0) + delta;
+          this.saveMemory();
+        }
       }
 
-      // Automatically parses any unstructured text + code blocks into trainable chunks
-      learnText(apiKey, rawText) {
+      // Autonomous Text Ingestion: Extracts facts ("X is Y"), code blocks, and Q&A pairs
+      autoLearnFromText(apiKey, rawText) {
         if (!this.validateKey(apiKey)) throw new Error("Invalid API key. Click 'New Key' first.");
         if (!rawText || !rawText.trim()) throw new Error("Paste some text first.");
 
-        let addedCount = 0;
-        let workingText = rawText.trim();
+        let learnedCount = 0;
+        let text = rawText.trim();
 
-        // 1. Extract fenced markdown code blocks (```lang ... ```) along with preceding explanation
-        const fenceRegex = /([^\n`]*\n)?```([a-zA-Z0-9+#-]*)\n([\s\(\S\)]*?)```/g;
+        // 1. Extract fenced code blocks + preceding title/prompt line
+        const fenceRegex = /([^\n`]+)\n```([a-zA-Z0-9+#-]*)\n([\s\(\S\)]*?)```/g;
         let match;
-        while ((match = fenceRegex.exec(workingText)) !== null) {
-          const contextLine = (match[1] || "").trim();
-          const langHint = (match[2] || "").trim();
-          const codeBody = (match[3] || "").trim();
-          if (codeBody) {
-            const lang = langHint ? langHint : this.detectLanguage(codeBody);
-            const intent = this.extractKeywords(`${contextLine} ${codeBody}`);
-            this.brain.push({
-              language: lang,
-              intent: intent || "custom code snippet",
-              explanation: contextLine || `Learned ${lang} code block.`,
-              code: codeBody
-            });
-            addedCount++;
+        while ((match = fenceRegex.exec(text)) !== null) {
+          const promptLine = match[1].replace(/[:#-]+$/, "").trim();
+          const lang = match[2].trim();
+          const code = match[3].trim();
+          if (promptLine && code) {
+            this.learnQA(promptLine, `\`\`\`${lang}\n${code}\n\`\`\``);
+            learnedCount++;
+          }
+        }
+        text = text.replace(fenceRegex, "\n\n");
+
+        // 2. Process remaining paragraphs/sentences for declarative facts & Q&A
+        const blocks = text.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
+        for (const block of blocks) {
+          // Check explicit Q: ... A: ... format
+          const qaMatch = block.match(/^Q:\s*(.+?)\n+A:\s*([\s\S]+)$/i);
+          if (qaMatch) {
+            this.learnQA(qaMatch[1], qaMatch[2]);
+            learnedCount++;
+            continue;
+          }
+
+          // Check declarative "X is Y" sentences
+          const sentences = block.split(/(?<=[.!?])\s+/);
+          for (const s of sentences) {
+            const factMatch = s.match(/^([A-Za-z0-9\s_+#-]{2,40})\s+is\s+(.+?)[\.!]?$/i);
+            if (factMatch && !/^(this|it|that|there|here|what|how|why)$/i.test(factMatch[1].trim())) {
+              this.learnFact(factMatch[1], factMatch[2]);
+              learnedCount++;
+            }
+          }
+
+          // Also store multi-sentence paragraphs as self-indexed Q&A using first sentence as prompt
+          if (sentences.length >= 2 && block.length > 30) {
+            const topicPrompt = sentences[0].replace(/[\.!:]+$/, "");
+            this.learnQA(topicPrompt, block);
+            learnedCount++;
           }
         }
 
-        // Remove extracted fenced blocks so we can process remaining prose paragraphs
-        const remainingProse = workingText.replace(fenceRegex, "\n\n").trim();
-
-        // 2. Split remaining text by blank lines (paragraphs/sections)
-        if (remainingProse) {
-          const paragraphs = remainingProse.split(/\n\s*\n/).map(p => p.trim()).filter(p => p.length > 15);
-          for (const para of paragraphs) {
-            const lang = this.detectLanguage(para);
-            const intent = this.extractKeywords(para);
-            const firstSentence = para.split(/(?<=[.!?])\s+/)[0] || para.slice(0, 100);
-            this.brain.push({
-              language: lang,
-              intent: intent || "text knowledge",
-              explanation: firstSentence,
-              code: para
-            });
-            addedCount++;
-          }
-        }
-
-        this.saveBrain();
-        return addedCount;
+        return learnedCount;
       }
 
-      async learnWikipedia(apiKey, topic) {
-        if (!this.validateKey(apiKey)) throw new Error("Invalid API key. Click 'New Key' first.");
-        if (!topic) throw new Error("Enter a topic to learn from Wikipedia.");
+      // Autonomous Wikipedia Self-Learner
+      async autoLearnFromWikipedia(query) {
+        const cleanTopic = query.replace(/^(what is|who is|explain|write|how to|define|tell me about)\s+/i, "").replace(/\?+$/, "").trim();
+        if (!cleanTopic) return null;
 
-        const searchUrl = `https://wikipedia.org{encodeURIComponent(topic)}&limit=1&format=json&origin=*`;
-        const searchRes = await fetch(searchUrl);
-        const searchData = await searchRes.json();
-        const title = searchData[1]?.[0];
-        if (!title) throw new Error(`No Wikipedia article found for "${topic}".`);
+        try {
+          const searchUrl = `https://wikipedia.org{encodeURIComponent(cleanTopic)}&limit=1&format=json&origin=*`;
+          const sRes = await fetch(searchUrl);
+          const sData = await sRes.json();
+          const title = sData[1]?.[0];
+          if (!title) return null;
 
-        const summaryUrl = `https://wikipedia.org{encodeURIComponent(title)}`;
-        const sumRes = await fetch(summaryUrl);
-        const sumData = await sumRes.json();
+          const sumUrl = `https://wikipedia.org{encodeURIComponent(title)}`;
+          const sumRes = await fetch(sumUrl);
+          const sumData = await sumRes.json();
+          if (!sumData.extract) return null;
 
-        const entry = {
-          language: "Wikipedia",
-          intent: `${title} ${topic} ${this.extractKeywords(sumData.extract || "")}`,
-          explanation: sumData.extract || `Wikipedia summary for ${title}`,
-          code: sumData.extract || title
-        };
-        this.brain.push(entry);
-        this.saveBrain();
-        return title;
+          this.learnFact(title, sumData.extract);
+          const learned = this.learnQA(query, sumData.extract);
+          return { response: sumData.extract, idx: learned.idx, source: `Auto-Learned from Wikipedia (${title})` };
+        } catch (_) {
+          return null;
+        }
       }
 
-      async generate(apiKey, { prompt }) {
-        if (!this.validateKey(apiKey)) throw new Error("Unauthorized: Invalid API key.");
-        const qVec = this.vectorize(this.tokenize(prompt));
+      async reply(apiKey, userInput, allowAutoWiki = true) {
+        if (!this.validateKey(apiKey)) throw new Error("Unauthorized: Generate or enter an API key first.");
+        const text = userInput.trim();
+        const lower = text.toLowerCase();
 
-        let bestScore = 0;
-        let bestItem = null;
+        // 1. Explicit teaching: "remember X is Y"
+        const factMatch = text.match(/^remember\s+(.+?)\s+is\s+(.+)$/i);
+        if (factMatch) {
+          const res = this.learnFact(factMatch[1], factMatch[2]);
+          this.logHistory(text, res);
+          return { response: res, idx: null, confidence: "100% (Fact Learned)" };
+        }
 
-        for (const item of this.brain) {
-          const docVec = this.vectorize(this.tokenize(`${item.language} ${item.intent} ${item.explanation} ${item.code}`));
-          const score = this.cosineSimilarity(qVec, docVec);
-          if (score > bestScore) {
-            bestScore = score;
-            bestItem = item;
+        // 2. Fact lookup: "what is X?"
+        const queryMatch = lower.match(/^what\s+is\s+(.+?)[\?\.!]*$/);
+        if (queryMatch) {
+          const target = this.normalize(queryMatch[1]);
+          if (target in this.memory.facts) {
+            const cap = queryMatch[1].charAt(0).toUpperCase() + queryMatch[1].slice(1);
+            const res = `${cap} is ${this.memory.facts[target]}.`;
+            this.logHistory(text, res);
+            return { response: res, idx: null, confidence: "100% (Fact Memory)" };
           }
         }
 
-        if (!bestItem || bestScore < 0.14) {
+        // 3. Learned Q&A retrieval via difflib SequenceMatcher
+        const match = this.findBestQA(text);
+        if (match) {
+          const item = this.memory.qa_pairs[match.idx];
+          this.logHistory(text, item.response);
           return {
-            confidence: (bestScore * 100).toFixed(1) + "%",
-            language: "None",
-            explanation: "I haven't been taught that yet! Paste text about it in the 'Learn From Text' box on the left.",
-            code: null
+            response: item.response,
+            idx: match.idx,
+            confidence: `${(match.score * 100).toFixed(1)}% (difflib match • score: ${item.score ?? 1})`
           };
         }
 
-        let outputContent = bestItem.code;
-        const fnMatch = prompt.match(/(?:called|named)\s+([a-zA-Z_][a-zA-Z0-9_]*)/i);
-        if (fnMatch) {
-          outputContent = outputContent.replace(/\b(def|function)\s+([a-zA-Z_][a-zA-Z0-9_]*)/, `$1 ${fnMatch[1]}`);
+        // 4. Autonomous Wikipedia Self-Learning Fallback
+        if (allowAutoWiki) {
+          const autoLearned = await this.autoLearnFromWikipedia(text);
+          if (autoLearned) {
+            this.logHistory(text, autoLearned.response);
+            return {
+              response: autoLearned.response,
+              idx: autoLearned.idx,
+              confidence: autoLearned.source
+            };
+          }
         }
 
-        return {
-          confidence: (bestScore * 100).toFixed(1) + "%",
-          language: bestItem.language,
-          explanation: bestItem.explanation,
-          code: outputContent
-        };
+        // 5. Unknown fallback
+        const fallback = "I don't know how to respond to that yet.";
+        this.logHistory(text, fallback);
+        return { response: fallback, idx: null, confidence: "0% (Unknown)" };
+      }
+
+      logHistory(user, bot) {
+        this.memory.history.push({ user, bot, timestamp: new Date().toISOString() });
+        if (this.memory.history.length > 100) this.memory.history.shift();
+        this.saveMemory();
       }
     }
 
-    window.CodeAI = new CustomCodeAI();
+    window.Atlas = new SelfLearningAI("Atlas");
 
-    // --- UI Bindings ---
+    // =========================================================================
+    // 3. UI & INTERACTIVE REINFORCEMENT LOOP
+    // =========================================================================
     const keyInput = document.getElementById("apiKeyInput");
-    keyInput.value = localStorage.getItem("gh_codeai_active_key") || "";
+    keyInput.value = localStorage.getItem("atlas_active_key") || "";
 
     function saveActiveKey() {
-      localStorage.setItem("gh_codeai_active_key", keyInput.value.trim());
+      localStorage.setItem("atlas_active_key", keyInput.value.trim());
     }
 
-    function updateSkillBadge() {
-      document.getElementById("skillCount").textContent = `${window.CodeAI.brain.length} chunks`;
+    function updateMemoryBadge() {
+      const fCount = Object.keys(window.Atlas.memory.facts).length;
+      const qCount = window.Atlas.memory.qa_pairs.length;
+      document.getElementById("memBadge").textContent = `${fCount} facts • ${qCount} Q&A`;
     }
 
     function generateApiKey() {
-      const key = window.CodeAI.createApiKey();
+      const key = window.Atlas.createApiKey();
       keyInput.value = key;
       saveActiveKey();
       const banner = document.getElementById("keyBanner");
@@ -369,84 +478,124 @@
       banner.textContent = "Active Key: " + key;
     }
 
-    function learnFromRawText() {
+    function autoLearnText() {
       const raw = document.getElementById("rawTextInput").value;
       const status = document.getElementById("textStatus");
       try {
-        const count = window.CodeAI.learnText(keyInput.value.trim(), raw);
+        const count = window.Atlas.autoLearnFromText(keyInput.value.trim(), raw);
         document.getElementById("rawTextInput").value = "";
-        status.textContent = `Learned ${count} new knowledge chunk(s) from your text!`;
+        status.textContent = `Atlas auto-learned ${count} new knowledge item(s)!`;
       } catch (err) {
-        alert(err.message);
-      }
-    }
-
-    async function learnFromWikipedia() {
-      const status = document.getElementById("webStatus");
-      const topic = document.getElementById("webTopic").value.trim();
-      status.textContent = "Searching Wikipedia...";
-      try {
-        const title = await window.CodeAI.learnWikipedia(keyInput.value.trim(), topic);
-        status.textContent = `Learned "${title}" from Wikipedia!`;
-      } catch (err) {
-        status.textContent = "";
         alert(err.message);
       }
     }
 
     function searchGoogle() {
-      const topic = document.getElementById("webTopic").value.trim();
-      if (!topic) return alert("Enter a topic first.");
-      window.open(`https://google.com{encodeURIComponent(topic)}`, "_blank");
+      const q = document.getElementById("webTopic").value.trim();
+      if (!q) return alert("Enter a topic first.");
+      window.open(`https://google.com{encodeURIComponent(q)}`, "_blank");
     }
 
     function escapeHtml(str) {
       return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
-    async function runPrompt() {
-      const out = document.getElementById("output");
-      const prompt = document.getElementById("promptInput").value.trim();
-      if (!prompt) return;
-
-      try {
-        const res = await window.CodeAI.generate(keyInput.value.trim(), { prompt });
-        if (!res.code) {
-          out.innerHTML = `<div class="meta">Confidence: ${res.confidence}</div><p>${escapeHtml(res.explanation)}</p>`;
-          return;
-        }
-        const isPureText = res.language === "Text / Knowledge" || res.language === "Wikipedia";
-        out.innerHTML = `
-          <div class="meta">Confidence: <strong>${res.confidence}</strong> | Source Type: <strong>${escapeHtml(res.language)}</strong></div>
-          ${isPureText
-            ? `<p>${escapeHtml(res.code).replace(/\n/g, "<br/>")}</p>`
-            : `<p>${escapeHtml(res.explanation)}</p><pre><code>${escapeHtml(res.code)}</code></pre>`
-          }
-        `;
-      } catch (err) {
-        out.innerHTML = `<p style="color:#f85149;">${escapeHtml(err.message)}</p>`;
-      }
+    function formatResponse(text) {
+      // Render markdown code blocks cleanly
+      return escapeHtml(text).replace(/```([a-zA-Z0-9+#-]*)\n([\s\(\S\)]*?)```/g, (_, lang, code) => {
+        return `<pre><code>${code}</code></pre>`;
+      }).replace(/\n/g, "<br/>");
     }
 
-    function exportBrain() {
-      const blob = new Blob([JSON.stringify(window.CodeAI.brain, null, 2)], { type: "application/json" });
+    async function sendPrompt() {
+      const inputEl = document.getElementById("promptInput");
+      const prompt = inputEl.value.trim();
+      if (!prompt) return;
+
+      const chatLog = document.getElementById("chatLog");
+      chatLog.innerHTML += `<div class="msg user">${escapeHtml(prompt)}</div>`;
+      inputEl.value = "";
+      chatLog.scrollTop = chatLog.scrollHeight;
+
+      try {
+        const allowWiki = document.getElementById("autoWikiToggle").checked;
+        const result = await window.Atlas.reply(keyInput.value.trim(), prompt, allowWiki);
+
+        const msgId = "msg_" + Date.now();
+        let controlsHtml = "";
+
+        if (result.idx !== null) {
+          controlsHtml = `
+            <div class="fb-bar" id="${msgId}">
+              <button class="green sm" onclick="handleFeedback(${result.idx}, 1, '${msgId}')">👍 Helpful (+1)</button>
+              <button class="red sm" onclick="handleDownvote(${result.idx}, ${JSON.stringify(prompt)}, '${msgId}')">👎 Wrong (-1 & Fix)</button>
+            </div>
+          `;
+        } else if (result.response.startsWith("I don't know")) {
+          controlsHtml = `
+            <div class="fb-bar" id="${msgId}">
+              <button class="purple sm" onclick="promptTeach(${JSON.stringify(prompt)}, '${msgId}')">✏️ Teach Atlas the Answer</button>
+            </div>
+          `;
+        }
+
+        chatLog.innerHTML += `
+          <div class="msg bot">
+            <div class="meta"><span>Atlas</span><span>${escapeHtml(result.confidence)}</span></div>
+            <div>${formatResponse(result.response)}</div>
+            ${controlsHtml}
+          </div>
+        `;
+      } catch (err) {
+        chatLog.innerHTML += `<div class="msg bot" style="color:#f85149;">${escapeHtml(err.message)}</div>`;
+      }
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    function handleFeedback(idx, delta, msgId) {
+      window.Atlas.reinforce(idx, delta);
+      document.getElementById(msgId).innerHTML = `<span style="font-size:0.76rem; color:#3fb950;">Reinforced (+1 score saved)</span>`;
+    }
+
+    function handleDownvote(idx, originalPrompt, msgId) {
+      window.Atlas.reinforce(idx, -1);
+      promptTeach(originalPrompt, msgId);
+    }
+
+    function promptTeach(originalPrompt, msgId) {
+      const box = document.getElementById(msgId);
+      box.innerHTML = `
+        <input type="text" id="fix_${msgId}" placeholder="Type the correct response or code..." style="flex:1;" />
+        <button class="green sm" onclick="submitTeach(${JSON.stringify(originalPrompt)}, '${msgId}')">Save</button>
+      `;
+    }
+
+    function submitTeach(originalPrompt, msgId) {
+      const val = document.getElementById(`fix_${msgId}`).value.trim();
+      if (!val) return;
+      const res = window.Atlas.learnQA(originalPrompt, val);
+      document.getElementById(msgId).innerHTML = `<span style="font-size:0.76rem; color:#3fb950;">${escapeHtml(res.message)}</span>`;
+    }
+
+    function exportMemory() {
+      const blob = new Blob([JSON.stringify(window.Atlas.memory, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "brain.json";
+      a.download = "ai_memory.json";
       a.click();
     }
 
-    function importBrain(event) {
+    function importMemory(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = e => {
         try {
           const data = JSON.parse(e.target.result);
-          if (!Array.isArray(data)) throw new Error("Invalid brain.json file.");
-          window.CodeAI.brain = data;
-          window.CodeAI.saveBrain();
-          alert(`Loaded ${data.length} chunks from brain.json!`);
+          if (!data.qa_pairs || !data.facts) throw new Error("Invalid ai_memory.json structure.");
+          window.Atlas.memory = data;
+          window.Atlas.saveMemory();
+          alert("Loaded ai_memory.json!");
         } catch (err) {
           alert(err.message);
         }
@@ -454,7 +603,7 @@
       reader.readAsText(file);
     }
 
-    updateSkillBadge();
+    updateMemoryBadge();
   </script>
 </body>
 </html>
