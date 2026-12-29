@@ -3,26 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Atlas — Self-Learning Coding AI (GitHub Edition)</title>
+  <title>Atlas — Self-Learning Coding AI</title>
   <style>
     :root {
       --bg: #0d1117; --panel: #161b22; --border: #30363d;
-      --text: #e6edf3; --muted: #8b949e; --accent: #2f81f7; --green: #238636; --purple: #8957e5; --red: #da3633;
+      --text: #e6edf3; --muted: #8b949e; --accent: #2f81f7;
+      --green: #238636; --purple: #8957e5; --red: #da3633;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); display: flex; height: 100vh; }
 
     /* Sidebar */
     aside {
-      width: 380px; background: var(--panel); border-right: 1px solid var(--border);
-      padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto;
+      width: 390px; background: var(--panel); border-right: 1px solid var(--border);
+      padding: 16px; display: flex; flex-direction: column; gap: 11px; overflow-y: auto;
     }
     h2 { margin: 0; font-size: 1.05rem; display: flex; justify-content: space-between; align-items: center; }
     .badge { font-size: 0.72rem; background: #1f2937; color: #58a6ff; padding: 3px 8px; border-radius: 99px; }
-    label { font-size: 0.76rem; color: var(--muted); display: block; margin-bottom: 4px; }
+    label { font-size: 0.75rem; color: var(--muted); display: block; margin-bottom: 4px; }
     input, textarea, button {
       width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 6px; padding: 8px 10px; font-size: 0.85rem;
+      border-radius: 6px; padding: 7px 10px; font-size: 0.84rem;
     }
     button { background: var(--accent); border: none; font-weight: 600; cursor: pointer; }
     button:hover { opacity: 0.9; }
@@ -30,16 +31,16 @@
     button.purple { background: var(--purple); }
     button.red { background: var(--red); }
     button.outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-    button.sm { padding: 4px 8px; font-size: 0.76rem; width: auto; }
+    button.sm { padding: 4px 8px; font-size: 0.75rem; width: auto; }
     .row { display: flex; gap: 6px; align-items: center; }
     .key-box {
-      background: #010409; padding: 8px; border-radius: 6px; border: 1px dashed var(--border);
-      font-family: monospace; font-size: 0.75rem; word-break: break-all; margin-top: 6px;
+      background: #010409; padding: 7px; border-radius: 6px; border: 1px dashed var(--border);
+      font-family: monospace; font-size: 0.74rem; word-break: break-all; margin-top: 5px;
     }
     hr { border: 0; border-top: 1px solid var(--border); width: 100%; margin: 2px 0; }
-    .status-log { font-size: 0.76rem; color: #3fb950; min-height: 16px; }
+    .status-log { font-size: 0.75rem; color: #3fb950; min-height: 15px; }
 
-    /* Chat & Output */
+    /* Main Chat Area */
     main { flex: 1; display: flex; flex-direction: column; padding: 18px; gap: 12px; overflow: hidden; }
     #chatLog {
       flex: 1; background: var(--panel); border: 1px solid var(--border);
@@ -48,26 +49,45 @@
     .msg { padding: 12px 14px; border-radius: 8px; line-height: 1.55; max-width: 88%; }
     .msg.user { background: #1f2937; align-self: flex-end; border: 1px solid #374151; }
     .msg.bot { background: #010409; align-self: flex-start; border: 1px solid var(--border); width: 100%; max-width: 100%; }
-    .meta { font-size: 0.75rem; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .meta { font-size: 0.74rem; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
     pre {
       background: #0d1117; padding: 12px; border-radius: 6px;
       overflow-x: auto; border: 1px solid var(--border); margin: 8px 0 0 0;
     }
     code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.86rem; }
     .fb-bar { display: flex; gap: 6px; margin-top: 10px; align-items: center; flex-wrap: wrap; }
+    .teach-editor { width: 100%; display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+    .teach-editor textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.83rem; }
     .input-bar { display: flex; gap: 10px; }
     .input-bar textarea { height: 64px; resize: none; }
     .input-bar button { width: 140px; }
+
+    /* Memory Manager Modal */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75);
+      align-items: center; justify-content: center; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      width: 90%; max-width: 820px; max-height: 86vh; display: flex; flex-direction: column; padding: 18px; gap: 12px;
+    }
+    .modal-body { overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
+    .mem-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+      padding: 10px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .mem-card textarea { font-family: monospace; font-size: 0.8rem; }
   </style>
 </head>
 <body>
 
   <aside>
-    <h2>Atlas Self-Learning AI <span class="badge" id="memBadge">0 items</span></h2>
+    <h2>Atlas AI <span class="badge" id="memBadge">0 items</span></h2>
 
     <!-- API Key System -->
     <div>
-      <label>API Key (Required for SDK & Training)</label>
+      <label>Atlas API Key (Required for SDK & Training)</label>
       <div class="row">
         <input type="password" id="apiKeyInput" placeholder="sk-atlas-..." oninput="saveActiveKey()" />
         <button style="width: 95px;" onclick="generateApiKey()">New Key</button>
@@ -79,50 +99,62 @@
 
     <!-- Auto-Learn from Text -->
     <div>
-      <h2 style="font-size:0.95rem; margin-bottom:6px;">Auto-Learn From Text</h2>
-      <label>Paste notes, code blocks, "X is Y" facts, or Q&A text. Atlas automatically splits, indexes, and learns from it:</label>
-      <textarea id="rawTextInput" rows="7" placeholder="Paste any text here...&#10;&#10;Examples it auto-learns:&#10;Python is an interpreted language.&#10;&#10;How to reverse a list in Python:&#10;```python&#10;rev = my_list[::-1]&#10;```"></textarea>
-      <button class="green" style="margin-top:6px;" onclick="autoLearnText()">Auto-Learn Text</button>
-      <div id="textStatus" class="status-log" style="margin-top:4px;"></div>
+      <h2 style="font-size:0.93rem; margin-bottom:5px;">Auto-Learn From Text</h2>
+      <label>Paste notes, code blocks, "X is Y" facts, or Q&A text:</label>
+      <textarea id="rawTextInput" rows="5" placeholder="Paste any text or code here...&#10;Example:&#10;Python is a high-level language.&#10;&#10;Reverse a string in Python:&#10;```python&#10;s = s[::-1]&#10;```"></textarea>
+      <button class="green" style="margin-top:5px;" onclick="autoLearnText()">Auto-Learn Text</button>
+      <div id="textStatus" class="status-log" style="margin-top:3px;"></div>
     </div>
 
     <hr />
 
-    <!-- Auto-Learn Toggle & Web Research -->
+    <!-- Self-Learning & Memory Manager -->
     <div>
-      <h2 style="font-size:0.95rem; margin-bottom:6px;">Self-Learning Settings</h2>
+      <h2 style="font-size:0.93rem; margin-bottom:5px;">Self-Learning & Memory</h2>
       <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text);">
         <input type="checkbox" id="autoWikiToggle" checked style="width:auto;" />
-        Auto-learn from Wikipedia when stuck
+        Auto-learn from Wikipedia when unknown
       </label>
       <div class="row" style="margin-top:6px;">
-        <input type="text" id="webTopic" placeholder="Research topic on Google/Wiki..." />
+        <button class="purple" onclick="openMemoryModal()">Manage Memory (Facts & Q&A)</button>
+      </div>
+      <div class="row" style="margin-top:6px;">
+        <input type="text" id="webTopic" placeholder="Search Google / Wikipedia..." />
         <button class="outline sm" onclick="searchGoogle()">Google</button>
       </div>
     </div>
 
     <hr />
 
-    <!-- GitHub ai_memory.json Sync -->
+    <!-- GitHub Auto-Sync & File Backup -->
     <div>
-      <label>GitHub Memory File (ai_memory.json)</label>
+      <h2 style="font-size:0.93rem; margin-bottom:5px;">GitHub Repo Auto-Sync</h2>
       <div class="row">
-        <button class="outline" onclick="exportMemory()">Download ai_memory.json</button>
-        <button class="outline" onclick="document.getElementById('importFile').click()">Load JSON</button>
-        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importMemory(event)" />
+        <input type="text" id="ghRepo" placeholder="owner/repo (e.g. alex/atlas)" onchange="saveGhConfig()" />
+        <input type="text" id="ghPath" value="ai_memory.json" style="width:45%;" onchange="saveGhConfig()" />
       </div>
+      <input type="password" id="ghToken" placeholder="GitHub Token (ghp_... with repo scope)" style="margin-top:5px;" onchange="saveGhConfig()" />
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text); margin-top:5px;">
+        <input type="checkbox" id="autoPushToggle" style="width:auto;" onchange="saveGhConfig()" />
+        Auto-push ai_memory.json to GitHub on learn
+      </label>
+      <div class="row" style="margin-top:6px;">
+        <button class="green" onclick="pushMemoryToGitHub()">Push to GitHub</button>
+        <button class="outline" onclick="exportMemory()">Download JSON</button>
+      </div>
+      <div id="ghStatus" class="status-log" style="margin-top:3px;"></div>
     </div>
   </aside>
 
   <main>
     <div id="chatLog">
       <div class="msg bot">
-        <div class="meta"><span>Atlas v2 • difflib SequenceMatcher + Auto-Learning</span></div>
+        <div class="meta"><span>Atlas • Self-Learning Coding AI</span></div>
         <div>
-          <strong>Atlas is online!</strong> Click <strong>New Key</strong> on the left to start.<br/>
-          • Say <code>remember &lt;key&gt; is &lt;value&gt;</code> or ask <code>what is &lt;key&gt;?</code><br/>
-          • Paste any tutorial, notes, or code in <strong>Auto-Learn From Text</strong> so Atlas teaches itself.<br/>
-          • Ask any coding or general question—if Atlas doesn't know it, it will <strong>automatically learn it from Wikipedia</strong> or let you teach/reinforce it with 👍 / 👎!
+          <strong>Atlas is ready!</strong> Click <strong>New Key</strong> on the top left to activate your API key.<br/>
+          • <strong>Teach & Correct:</strong> Click <strong>👎 Wrong (-1 & Fix)</strong> or <strong>✏️ Teach Atlas</strong> on any message to write multi-line code responses.<br/>
+          • <strong>Memory Manager:</strong> Click <strong>Manage Memory</strong> in the sidebar to search, edit, or delete stored facts and Q&A pairs.<br/>
+          • <strong>GitHub Auto-Sync:</strong> Enter your <code>owner/repo</code> and GitHub Token on the bottom left to save <code>ai_memory.json</code> straight to your repository.
         </div>
       </div>
     </div>
@@ -132,9 +164,25 @@
     </div>
   </main>
 
+  <!-- Memory Manager Modal -->
+  <div class="modal-backdrop" id="memoryModal">
+    <div class="modal">
+      <div class="row" style="justify-content:space-between;">
+        <h2 style="font-size:1.1rem;">Atlas Memory Manager (<code>ai_memory.json</code>)</h2>
+        <button class="outline sm" onclick="closeMemoryModal()">✕ Close</button>
+      </div>
+      <div class="row">
+        <input type="text" id="memSearch" placeholder="Filter facts or Q&A prompts..." oninput="renderMemoryList()" />
+        <button class="outline sm" onclick="document.getElementById('importFile').click()">Import JSON</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importMemory(event)" />
+      </div>
+      <div class="modal-body" id="memoryList"></div>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
-    // 1. EXACT PORT OF PYTHON'S difflib.SequenceMatcher.ratio()
+    // 1. PYTHON difflib.SequenceMatcher.ratio() PORT
     // =========================================================================
     function difflibRatio(a, b) {
       if (!a && !b) return 1.0;
@@ -181,17 +229,17 @@
     }
 
     // =========================================================================
-    // 2. SELF-LEARNING AI ENGINE (Exact Schema: facts, qa_pairs, history)
+    // 2. ATLAS SELF-LEARNING AI ENGINE
     // =========================================================================
     const DEFAULT_MEMORY = {
       facts: {
-        "creator": "you",
-        "language": "Python and JavaScript"
+        "name": "Atlas",
+        "purpose": "a self-learning coding and knowledge assistant"
       },
       qa_pairs: [
         {
           prompt: "write a binary search in python",
-          response: "Here is a binary search implementation:\n```python\ndef binary_search(arr, target):\n    low, high = 0, len(arr) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n```",
+          response: "Here is an O(log n) binary search function:\n```python\ndef binary_search(arr, target):\n    low, high = 0, len(arr) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n```",
           score: 2,
           updated_at: new Date().toISOString()
         }
@@ -214,16 +262,19 @@
             const data = await res.json();
             if (data && data.qa_pairs && data.facts) {
               this.memory = data;
-              this.saveMemory();
+              this.saveMemory(false);
             }
           }
         } catch (_) {}
         updateMemoryBadge();
       }
 
-      saveMemory() {
+      saveMemory(triggerAutoPush = true) {
         localStorage.setItem("atlas_ai_memory", JSON.stringify(this.memory));
         updateMemoryBadge();
+        if (triggerAutoPush && document.getElementById("autoPushToggle")?.checked) {
+          pushMemoryToGitHub(true);
+        }
       }
 
       saveKeys() {
@@ -234,7 +285,7 @@
         const bytes = new Uint8Array(16);
         crypto.getRandomValues(bytes);
         const hex = Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
-        const key = `sk-atlas-${hex}`;
+        const key = `sk-atlas-\${hex}`;
         this.keys[key] = { label, calls: 0 };
         this.saveKeys();
         return key;
@@ -276,7 +327,7 @@
         const cleanKey = this.normalize(key);
         this.memory.facts[cleanKey] = value.trim();
         this.saveMemory();
-        return `Got it. I'll remember that ${key.trim()} is ${value.trim()}.`;
+        return `Got it. I'll remember that key.trim() is {value.trim()}.`;
       }
 
       learnQA(prompt, response) {
@@ -309,7 +360,6 @@
         }
       }
 
-      // Autonomous Text Ingestion: Extracts facts ("X is Y"), code blocks, and Q&A pairs
       autoLearnFromText(apiKey, rawText) {
         if (!this.validateKey(apiKey)) throw new Error("Invalid API key. Click 'New Key' first.");
         if (!rawText || !rawText.trim()) throw new Error("Paste some text first.");
@@ -317,55 +367,48 @@
         let learnedCount = 0;
         let text = rawText.trim();
 
-        // 1. Extract fenced code blocks + preceding title/prompt line
         const fenceRegex = /([^\n`]+)\n```([a-zA-Z0-9+#-]*)\n([\s\(\S\)]*?)```/g;
         let match;
         while ((match = fenceRegex.exec(text)) !== null) {
-          const promptLine = match[1].replace(/[:#-]+$/, "").trim();
+          const promptLine = match[1].replace(/[:#-]+\$/, "").trim();
           const lang = match[2].trim();
           const code = match[3].trim();
           if (promptLine && code) {
-            this.learnQA(promptLine, `\`\`\`${lang}\n${code}\n\`\`\``);
+            this.learnQA(promptLine, `\`\`\`\({lang}\n\){code}\n\`\`\``);
             learnedCount++;
           }
         }
         text = text.replace(fenceRegex, "\n\n");
 
-        // 2. Process remaining paragraphs/sentences for declarative facts & Q&A
         const blocks = text.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
         for (const block of blocks) {
-          // Check explicit Q: ... A: ... format
-          const qaMatch = block.match(/^Q:\s*(.+?)\n+A:\s*([\s\S]+)$/i);
+          const qaMatch = block.match(/^Q:\s*(.+?)\n+A:\s*([\s\(\S\)]+)\$/i);
           if (qaMatch) {
             this.learnQA(qaMatch[1], qaMatch[2]);
             learnedCount++;
             continue;
           }
 
-          // Check declarative "X is Y" sentences
           const sentences = block.split(/(?<=[.!?])\s+/);
           for (const s of sentences) {
-            const factMatch = s.match(/^([A-Za-z0-9\s_+#-]{2,40})\s+is\s+(.+?)[\.!]?$/i);
-            if (factMatch && !/^(this|it|that|there|here|what|how|why)$/i.test(factMatch[1].trim())) {
+            const factMatch = s.match(/^([A-Za-z0-9\s_+#-]{2,40})\s+is\s+(.+?)[\.!]?\$/i);
+            if (factMatch && !/^(this|it|that|there|here|what|how|why)\$/i.test(factMatch[1].trim())) {
               this.learnFact(factMatch[1], factMatch[2]);
               learnedCount++;
             }
           }
 
-          // Also store multi-sentence paragraphs as self-indexed Q&A using first sentence as prompt
           if (sentences.length >= 2 && block.length > 30) {
-            const topicPrompt = sentences[0].replace(/[\.!:]+$/, "");
+            const topicPrompt = sentences[0].replace(/[\.!:]+\$/, "");
             this.learnQA(topicPrompt, block);
             learnedCount++;
           }
         }
-
         return learnedCount;
       }
 
-      // Autonomous Wikipedia Self-Learner
       async autoLearnFromWikipedia(query) {
-        const cleanTopic = query.replace(/^(what is|who is|explain|write|how to|define|tell me about)\s+/i, "").replace(/\?+$/, "").trim();
+        const cleanTopic = query.replace(/^(what is|who is|explain|write|how to|define|tell me about)\s+/i, "").replace(/\?+\$/, "").trim();
         if (!cleanTopic) return null;
 
         try {
@@ -393,16 +436,14 @@
         const text = userInput.trim();
         const lower = text.toLowerCase();
 
-        // 1. Explicit teaching: "remember X is Y"
-        const factMatch = text.match(/^remember\s+(.+?)\s+is\s+(.+)$/i);
+        const factMatch = text.match(/^remember\s+(.+?)\s+is\s+(.+)\$/i);
         if (factMatch) {
           const res = this.learnFact(factMatch[1], factMatch[2]);
           this.logHistory(text, res);
           return { response: res, idx: null, confidence: "100% (Fact Learned)" };
         }
 
-        // 2. Fact lookup: "what is X?"
-        const queryMatch = lower.match(/^what\s+is\s+(.+?)[\?\.!]*$/);
+        const queryMatch = lower.match(/^what\s+is\s+(.+?)[\?\.!]*\$/);
         if (queryMatch) {
           const target = this.normalize(queryMatch[1]);
           if (target in this.memory.facts) {
@@ -413,7 +454,6 @@
           }
         }
 
-        // 3. Learned Q&A retrieval via difflib SequenceMatcher
         const match = this.findBestQA(text);
         if (match) {
           const item = this.memory.qa_pairs[match.idx];
@@ -421,11 +461,10 @@
           return {
             response: item.response,
             idx: match.idx,
-            confidence: `${(match.score * 100).toFixed(1)}% (difflib match • score: ${item.score ?? 1})`
+            confidence: `${(match.score * 100).toFixed(1)}% (difflib • score: ${item.score ?? 1})`
           };
         }
 
-        // 4. Autonomous Wikipedia Self-Learning Fallback
         if (allowAutoWiki) {
           const autoLearned = await this.autoLearnFromWikipedia(text);
           if (autoLearned) {
@@ -438,7 +477,6 @@
           }
         }
 
-        // 5. Unknown fallback
         const fallback = "I don't know how to respond to that yet.";
         this.logHistory(text, fallback);
         return { response: fallback, idx: null, confidence: "0% (Unknown)" };
@@ -447,14 +485,14 @@
       logHistory(user, bot) {
         this.memory.history.push({ user, bot, timestamp: new Date().toISOString() });
         if (this.memory.history.length > 100) this.memory.history.shift();
-        this.saveMemory();
+        this.saveMemory(false);
       }
     }
 
     window.Atlas = new SelfLearningAI("Atlas");
 
     // =========================================================================
-    // 3. UI & INTERACTIVE REINFORCEMENT LOOP
+    // 3. UI, MULTI-LINE TEACHING & REINFORCEMENT
     // =========================================================================
     const keyInput = document.getElementById("apiKeyInput");
     keyInput.value = localStorage.getItem("atlas_active_key") || "";
@@ -501,10 +539,21 @@
     }
 
     function formatResponse(text) {
-      // Render markdown code blocks cleanly
-      return escapeHtml(text).replace(/```([a-zA-Z0-9+#-]*)\n([\s\(\S\)]*?)```/g, (_, lang, code) => {
-        return `<pre><code>${code}</code></pre>`;
-      }).replace(/\n/g, "<br/>");
+      const parts = [];
+      let lastIndex = 0;
+      const regex = /```([a-zA-Z0-9+#-]*)\n([\s\S]*?)```/g;
+      let match;
+      while ((match = regex.exec(text)) !== null) {
+        if (match.index > lastIndex) {
+          parts.push(escapeHtml(text.slice(lastIndex, match.index)).replace(/\n/g, "<br/>"));
+        }
+        parts.push(`<pre><code>${escapeHtml(match[2])}</code></pre>`);
+        lastIndex = regex.lastIndex;
+      }
+      if (lastIndex < text.length) {
+        parts.push(escapeHtml(text.slice(lastIndex)).replace(/\n/g, "<br/>"));
+      }
+      return parts.join("");
     }
 
     async function sendPrompt() {
@@ -528,13 +577,13 @@
           controlsHtml = `
             <div class="fb-bar" id="${msgId}">
               <button class="green sm" onclick="handleFeedback(${result.idx}, 1, '${msgId}')">👍 Helpful (+1)</button>
-              <button class="red sm" onclick="handleDownvote(${result.idx}, ${JSON.stringify(prompt)}, '${msgId}')">👎 Wrong (-1 & Fix)</button>
+              <button class="red sm" onclick='handleDownvote(${result.idx}, ${JSON.stringify(prompt)}, "${msgId}")'>👎 Wrong (-1 & Fix)</button>
             </div>
           `;
         } else if (result.response.startsWith("I don't know")) {
           controlsHtml = `
             <div class="fb-bar" id="${msgId}">
-              <button class="purple sm" onclick="promptTeach(${JSON.stringify(prompt)}, '${msgId}')">✏️ Teach Atlas the Answer</button>
+              <button class="purple sm" onclick='openMultiLineTeach(${JSON.stringify(prompt)}, "${msgId}")'>✏️ Teach Atlas (Text or Code)</button>
             </div>
           `;
         }
@@ -559,22 +608,192 @@
 
     function handleDownvote(idx, originalPrompt, msgId) {
       window.Atlas.reinforce(idx, -1);
-      promptTeach(originalPrompt, msgId);
+      openMultiLineTeach(originalPrompt, msgId);
     }
 
-    function promptTeach(originalPrompt, msgId) {
+    function openMultiLineTeach(originalPrompt, msgId) {
       const box = document.getElementById(msgId);
       box.innerHTML = `
-        <input type="text" id="fix_${msgId}" placeholder="Type the correct response or code..." style="flex:1;" />
-        <button class="green sm" onclick="submitTeach(${JSON.stringify(originalPrompt)}, '${msgId}')">Save</button>
+        <div class="teach-editor">
+          <div class="row">
+            <input type="text" id="lang_${msgId}" placeholder="Optional code language (e.g. python, lua, cpp) or leave blank for plain text" />
+            <button class="green sm" onclick='submitMultiLineTeach(${JSON.stringify(originalPrompt)}, "${msgId}")'>Save to Atlas</button>
+          </div>
+          <textarea id="fix_${msgId}" rows="5" placeholder="Write multi-line explanation or paste multi-line code here..."></textarea>
+        </div>
       `;
     }
 
-    function submitTeach(originalPrompt, msgId) {
-      const val = document.getElementById(`fix_${msgId}`).value.trim();
-      if (!val) return;
-      const res = window.Atlas.learnQA(originalPrompt, val);
+    function submitMultiLineTeach(originalPrompt, msgId) {
+      const rawVal = document.getElementById(`fix_${msgId}`).value.trim();
+      const lang = document.getElementById(`lang_${msgId}`).value.trim();
+      if (!rawVal) return;
+
+      const formatted = lang && !rawVal.includes("```")
+        ? `\`\`\`${lang}\n${rawVal}\n\`\`\``
+        : rawVal;
+
+      const res = window.Atlas.learnQA(originalPrompt, formatted);
       document.getElementById(msgId).innerHTML = `<span style="font-size:0.76rem; color:#3fb950;">${escapeHtml(res.message)}</span>`;
+    }
+
+    // =========================================================================
+    // 4. MEMORY MANAGER MODAL
+    // =========================================================================
+    function openMemoryModal() {
+      document.getElementById("memoryModal").classList.add("open");
+      renderMemoryList();
+    }
+
+    function closeMemoryModal() {
+      document.getElementById("memoryModal").classList.remove("open");
+    }
+
+    function renderMemoryList() {
+      const container = document.getElementById("memoryList");
+      const filter = document.getElementById("memSearch").value.toLowerCase().trim();
+      let html = "";
+
+      // Facts Section
+      const factKeys = Object.keys(window.Atlas.memory.facts).filter(k =>
+        !filter || k.includes(filter) || window.Atlas.memory.facts[k].toLowerCase().includes(filter)
+      );
+      html += `<h3 style="margin:4px 0; font-size:0.9rem; color:#58a6ff;">Facts (${factKeys.length})</h3>`;
+      for (const k of factKeys) {
+        const safeKey = escapeHtml(k);
+        const safeVal = escapeHtml(window.Atlas.memory.facts[k]);
+        html += `
+          <div class="mem-card">
+            <div class="row" style="justify-content:space-between;">
+              <strong>${safeKey}</strong>
+              <button class="red sm" onclick='deleteFact(${JSON.stringify(k)})'>Delete</button>
+            </div>
+            <input type="text" value="${safeVal}" onchange='updateFact(${JSON.stringify(k)}, this.value)' />
+          </div>
+        `;
+      }
+
+      // Q&A Pairs Section
+      html += `<h3 style="margin:10px 0 4px; font-size:0.9rem; color:#3fb950;">Learned Q&A Pairs (${window.Atlas.memory.qa_pairs.length})</h3>`;
+      window.Atlas.memory.qa_pairs.forEach((item, idx) => {
+        if (filter && !item.prompt.toLowerCase().includes(filter) && !item.response.toLowerCase().includes(filter)) return;
+        html += `
+          <div class="mem-card">
+            <div class="row" style="justify-content:space-between;">
+              <input type="text" value="${escapeHtml(item.prompt)}" onchange="updateQAPrompt(${idx}, this.value)" style="font-weight:600;" />
+              <span class="badge">Score: ${item.score ?? 1}</span>
+              <button class="red sm" onclick="deleteQA(${idx})">Delete</button>
+            </div>
+            <textarea rows="3" onchange="updateQAResponse(${idx}, this.value)">${escapeHtml(item.response)}</textarea>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html || `<p style="color:var(--muted);">No matching memory entries.</p>`;
+    }
+
+    function updateFact(k, val) {
+      window.Atlas.memory.facts[k] = val.trim();
+      window.Atlas.saveMemory();
+    }
+
+    function deleteFact(k) {
+      delete window.Atlas.memory.facts[k];
+      window.Atlas.saveMemory();
+      renderMemoryList();
+    }
+
+    function updateQAPrompt(idx, val) {
+      window.Atlas.memory.qa_pairs[idx].prompt = val.trim();
+      window.Atlas.saveMemory();
+    }
+
+    function updateQAResponse(idx, val) {
+      window.Atlas.memory.qa_pairs[idx].response = val.trim();
+      window.Atlas.saveMemory();
+    }
+
+    function deleteQA(idx) {
+      window.Atlas.memory.qa_pairs.splice(idx, 1);
+      window.Atlas.saveMemory();
+      renderMemoryList();
+    }
+
+    // =========================================================================
+    // 5. GITHUB REPOSITORY AUTO-SYNC (GitHub Contents API)
+    // =========================================================================
+    function loadGhConfig() {
+      const cfg = JSON.parse(localStorage.getItem("atlas_gh_sync") || "{}");
+      document.getElementById("ghRepo").value = cfg.repo || "";
+      document.getElementById("ghPath").value = cfg.path || "ai_memory.json";
+      document.getElementById("ghToken").value = cfg.token || "";
+      document.getElementById("autoPushToggle").checked = !!cfg.autoPush;
+    }
+
+    function saveGhConfig() {
+      localStorage.setItem("atlas_gh_sync", JSON.stringify({
+        repo: document.getElementById("ghRepo").value.trim(),
+        path: document.getElementById("ghPath").value.trim() || "ai_memory.json",
+        token: document.getElementById("ghToken").value.trim(),
+        autoPush: document.getElementById("autoPushToggle").checked
+      }));
+    }
+
+    async function pushMemoryToGitHub(silent = false) {
+      const repo = document.getElementById("ghRepo").value.trim();
+      const path = document.getElementById("ghPath").value.trim() || "ai_memory.json";
+      const token = document.getElementById("ghToken").value.trim();
+      const status = document.getElementById("ghStatus");
+
+      if (!repo || !token) {
+        if (!silent) alert("Enter your GitHub 'owner/repo' and Personal Access Token first.");
+        return;
+      }
+
+      status.textContent = "Syncing ai_memory.json to GitHub...";
+      const apiUrl = `https://github.com{repo}/contents/${path}`;
+
+      try {
+        // 1. Check if file already exists to get its SHA
+        let sha = null;
+        const getRes = await fetch(apiUrl, {
+          headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json" }
+        });
+        if (getRes.ok) {
+          const existing = await getRes.json();
+          sha = existing.sha;
+        }
+
+        // 2. Encode JSON safely in UTF-8 Base64
+        const jsonStr = JSON.stringify(window.Atlas.memory, null, 2);
+        const contentBase64 = btoa(unescape(encodeURIComponent(jsonStr)));
+
+        const putBody = {
+          message: `Atlas auto-sync memory (${new Date().toISOString()})`,
+          content: contentBase64
+        };
+        if (sha) putBody.sha = sha;
+
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(putBody)
+        });
+
+        if (!putRes.ok) {
+          const errData = await putRes.json();
+          throw new Error(errData.message || "GitHub API error");
+        }
+
+        status.textContent = `Synced to GitHub (${new Date().toLocaleTimeString()})!`;
+      } catch (err) {
+        status.textContent = "";
+        if (!silent) alert("GitHub Sync Failed: " + err.message);
+      }
     }
 
     function exportMemory() {
@@ -595,7 +814,8 @@
           if (!data.qa_pairs || !data.facts) throw new Error("Invalid ai_memory.json structure.");
           window.Atlas.memory = data;
           window.Atlas.saveMemory();
-          alert("Loaded ai_memory.json!");
+          renderMemoryList();
+          alert("Imported ai_memory.json!");
         } catch (err) {
           alert(err.message);
         }
@@ -603,6 +823,7 @@
       reader.readAsText(file);
     }
 
+    loadGhConfig();
     updateMemoryBadge();
   </script>
 </body>
