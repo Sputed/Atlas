@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Atlas — Self-Learning Coding AI</title>
+  <title>Atlas — Connected to Sputed/ScratchableAI</title>
   <style>
     :root {
       --bg: #0d1117; --panel: #161b22; --border: #30363d;
@@ -13,7 +13,6 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); display: flex; height: 100vh; }
 
-    /* Sidebar */
     aside {
       width: 390px; background: var(--panel); border-right: 1px solid var(--border);
       padding: 16px; display: flex; flex-direction: column; gap: 11px; overflow-y: auto;
@@ -40,7 +39,6 @@
     hr { border: 0; border-top: 1px solid var(--border); width: 100%; margin: 2px 0; }
     .status-log { font-size: 0.75rem; color: #3fb950; min-height: 15px; }
 
-    /* Main Chat Area */
     main { flex: 1; display: flex; flex-direction: column; padding: 18px; gap: 12px; overflow: hidden; }
     #chatLog {
       flex: 1; background: var(--panel); border: 1px solid var(--border);
@@ -62,7 +60,6 @@
     .input-bar textarea { height: 64px; resize: none; }
     .input-bar button { width: 140px; }
 
-    /* Memory Manager Modal */
     .modal-backdrop {
       display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75);
       align-items: center; justify-content: center; z-index: 100;
@@ -97,49 +94,56 @@
 
     <hr />
 
+    <!-- ScratchableAI Repository Bridge -->
+    <div>
+      <h2 style="font-size:0.93rem; margin-bottom:5px;">Sputed/ScratchableAI Sync</h2>
+      <div class="row">
+        <input type="text" id="ghRepo" value="Sputed/ScratchableAI" onchange="saveGhConfig()" />
+        <input type="text" id="ghBranch" value="main" style="width:32%;" placeholder="Branch" onchange="saveGhConfig()" />
+      </div>
+      <div class="row" style="margin-top:5px;">
+        <button class="purple" onclick="ingestScratchableRepo()">Learn From Repo Files</button>
+        <button class="outline" onclick="openMemoryModal()">Memory</button>
+      </div>
+      <div id="repoStatus" class="status-log" style="margin-top:3px;"></div>
+    </div>
+
+    <hr />
+
     <!-- Auto-Learn from Text -->
     <div>
       <h2 style="font-size:0.93rem; margin-bottom:5px;">Auto-Learn From Text</h2>
-      <label>Paste notes, code blocks, "X is Y" facts, or Q&A text:</label>
-      <textarea id="rawTextInput" rows="5" placeholder="Paste any text or code here...&#10;Example:&#10;Python is a high-level language.&#10;&#10;Reverse a string in Python:&#10;```python&#10;s = s[::-1]&#10;```"></textarea>
+      <textarea id="rawTextInput" rows="4" placeholder="Paste any text, ScratchableAI data, or code here..."></textarea>
       <button class="green" style="margin-top:5px;" onclick="autoLearnText()">Auto-Learn Text</button>
       <div id="textStatus" class="status-log" style="margin-top:3px;"></div>
     </div>
 
     <hr />
 
-    <!-- Self-Learning & Memory Manager -->
+    <!-- Self-Learning Settings -->
     <div>
-      <h2 style="font-size:0.93rem; margin-bottom:5px;">Self-Learning & Memory</h2>
       <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text);">
         <input type="checkbox" id="autoWikiToggle" checked style="width:auto;" />
         Auto-learn from Wikipedia when unknown
       </label>
-      <div class="row" style="margin-top:6px;">
-        <button class="purple" onclick="openMemoryModal()">Manage Memory (Facts & Q&A)</button>
-      </div>
-      <div class="row" style="margin-top:6px;">
-        <input type="text" id="webTopic" placeholder="Search Google / Wikipedia..." />
+      <div class="row" style="margin-top:5px;">
+        <input type="text" id="webTopic" placeholder="Search Google..." />
         <button class="outline sm" onclick="searchGoogle()">Google</button>
       </div>
     </div>
 
     <hr />
 
-    <!-- GitHub Auto-Sync & File Backup -->
+    <!-- GitHub Auto-Push -->
     <div>
-      <h2 style="font-size:0.93rem; margin-bottom:5px;">GitHub Repo Auto-Sync</h2>
-      <div class="row">
-        <input type="text" id="ghRepo" placeholder="owner/repo (e.g. alex/atlas)" onchange="saveGhConfig()" />
-        <input type="text" id="ghPath" value="ai_memory.json" style="width:45%;" onchange="saveGhConfig()" />
-      </div>
-      <input type="password" id="ghToken" placeholder="GitHub Token (ghp_... with repo scope)" style="margin-top:5px;" onchange="saveGhConfig()" />
+      <label>Save Memory Back to Sputed/ScratchableAI</label>
+      <input type="password" id="ghToken" placeholder="GitHub Token (ghp_... with repo scope)" onchange="saveGhConfig()" />
       <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text); margin-top:5px;">
         <input type="checkbox" id="autoPushToggle" style="width:auto;" onchange="saveGhConfig()" />
-        Auto-push ai_memory.json to GitHub on learn
+        Auto-push ai_memory.json on every learn
       </label>
       <div class="row" style="margin-top:6px;">
-        <button class="green" onclick="pushMemoryToGitHub()">Push to GitHub</button>
+        <button class="green" onclick="pushMemoryToGitHub()">Push to Repo</button>
         <button class="outline" onclick="exportMemory()">Download JSON</button>
       </div>
       <div id="ghStatus" class="status-log" style="margin-top:3px;"></div>
@@ -149,12 +153,12 @@
   <main>
     <div id="chatLog">
       <div class="msg bot">
-        <div class="meta"><span>Atlas • Self-Learning Coding AI</span></div>
+        <div class="meta"><span>Atlas • Connected to Sputed/ScratchableAI</span></div>
         <div>
-          <strong>Atlas is ready!</strong> Click <strong>New Key</strong> on the top left to activate your API key.<br/>
-          • <strong>Teach & Correct:</strong> Click <strong>👎 Wrong (-1 & Fix)</strong> or <strong>✏️ Teach Atlas</strong> on any message to write multi-line code responses.<br/>
-          • <strong>Memory Manager:</strong> Click <strong>Manage Memory</strong> in the sidebar to search, edit, or delete stored facts and Q&A pairs.<br/>
-          • <strong>GitHub Auto-Sync:</strong> Enter your <code>owner/repo</code> and GitHub Token on the bottom left to save <code>ai_memory.json</code> straight to your repository.
+          <strong>Atlas is linked to <code>Sputed/ScratchableAI</code>!</strong><br/>
+          1. Click <strong>New Key</strong> on the top left to activate your API key.<br/>
+          2. Click <strong>Learn From Repo Files</strong> to scan <code>Sputed/ScratchableAI</code> via the GitHub API and automatically absorb any JSON, code, or text files inside your repository.<br/>
+          3. Add your GitHub Token on the bottom left to push Atlas's updated <code>ai_memory.json</code> straight back into <code>Sputed/ScratchableAI</code>.
         </div>
       </div>
     </div>
@@ -229,21 +233,14 @@
     }
 
     // =========================================================================
-    // 2. ATLAS SELF-LEARNING AI ENGINE
+    // 2. ATLAS SELF-LEARNING AI ENGINE + SCRATCHABLEAI REPO CONNECTOR
     // =========================================================================
     const DEFAULT_MEMORY = {
       facts: {
         "name": "Atlas",
-        "purpose": "a self-learning coding and knowledge assistant"
+        "repository": "Sputed/ScratchableAI"
       },
-      qa_pairs: [
-        {
-          prompt: "write a binary search in python",
-          response: "Here is an O(log n) binary search function:\n```python\ndef binary_search(arr, target):\n    low, high = 0, len(arr) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n```",
-          score: 2,
-          updated_at: new Date().toISOString()
-        }
-      ],
+      qa_pairs: [],
       history: []
     };
 
@@ -255,37 +252,17 @@
         this.loadRepoMemory();
       }
 
+      getRepoInfo() {
+        const repo = (document.getElementById("ghRepo")?.value || "Sputed/ScratchableAI").trim();
+        const branch = (document.getElementById("ghBranch")?.value || "main").trim();
+        return { repo, branch };
+      }
+
       async loadRepoMemory() {
-        try {
-          const res = await fetch("./ai_memory.json");
-          if (res.ok) {
-            const data = await res.json();
-            if (data && data.qa_pairs && data.facts) {
-              this.memory = data;
-              this.saveMemory(false);
-            }
-          }
-        } catch (_) {}
-        updateMemoryBadge();
-      }
-
-      saveMemory(triggerAutoPush = true) {
-        localStorage.setItem("atlas_ai_memory", JSON.stringify(this.memory));
-        updateMemoryBadge();
-        if (triggerAutoPush && document.getElementById("autoPushToggle")?.checked) {
-          pushMemoryToGitHub(true);
-        }
-      }
-
-      saveKeys() {
-        localStorage.setItem("atlas_api_keys", JSON.stringify(this.keys));
-      }
-
-      createApiKey(label = "Atlas GitHub Key") {
-        const bytes = new Uint8Array(16);
-        crypto.getRandomValues(bytes);
-        const hex = Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
-        const key = `sk-atlas-\${hex}`;
+        const { repo, branch } = this.getRepoInfo();
+        const urls = [
+          "./ai_memory.json",
+          `https://githubusercontent.com{repo}/\({branch}/ai_memory.json` ]; for (const url of urls) { try { const res = await fetch(url); if (res.ok) { const data = await res.json(); if (data && data.qa_pairs && data.facts) { this.memory = data; this.saveMemory(false); break; } } } catch (_) {} } updateMemoryBadge(); }  saveMemory(triggerAutoPush = true) { localStorage.setItem("atlas_ai_memory", JSON.stringify(this.memory)); updateMemoryBadge(); if (triggerAutoPush && document.getElementById("autoPushToggle")?.checked) { pushMemoryToGitHub(true); } }  saveKeys() { localStorage.setItem("atlas_api_keys", JSON.stringify(this.keys)); }  createApiKey(label = "Atlas ScratchableAI Key") { const bytes = new Uint8Array(16); crypto.getRandomValues(bytes); const hex = Array.from(bytes, b => b.toString(16).padStart(2, "0")).join(""); const key = `sk-atlas-\){hex}`;
         this.keys[key] = { label, calls: 0 };
         this.saveKeys();
         return key;
@@ -299,7 +276,7 @@
       }
 
       normalize(text) {
-        return text.toLowerCase().trim().replace(/[^\w\s]/g, "");
+        return String(text).toLowerCase().trim().replace(/[^\w\s]/g, "");
       }
 
       findBestQA(userInput, threshold = 0.68) {
@@ -325,9 +302,9 @@
 
       learnFact(key, value) {
         const cleanKey = this.normalize(key);
-        this.memory.facts[cleanKey] = value.trim();
+        this.memory.facts[cleanKey] = String(value).trim();
         this.saveMemory();
-        return `Got it. I'll remember that key.trim() is {value.trim()}.`;
+        return `Got it. I'll remember that key.trim() is {String(value).trim()}.`;
       }
 
       learnQA(prompt, response) {
@@ -335,7 +312,7 @@
         for (let i = 0; i < this.memory.qa_pairs.length; i++) {
           const item = this.memory.qa_pairs[i];
           if (this.normalize(item.prompt) === cleanPrompt) {
-            item.response = response.trim();
+            item.response = String(response).trim();
             item.score = (item.score ?? 0) + 1;
             item.updated_at = new Date().toISOString();
             this.saveMemory();
@@ -344,8 +321,8 @@
         }
 
         this.memory.qa_pairs.push({
-          prompt: prompt.trim(),
-          response: response.trim(),
+          prompt: String(prompt).trim(),
+          response: String(response).trim(),
           score: 1,
           updated_at: new Date().toISOString()
         });
@@ -360,14 +337,66 @@
         }
       }
 
-      autoLearnFromText(apiKey, rawText) {
+      // Ingests arbitrary JSON formats (ScratchableAI datasets, key-value maps, arrays of Q&A)
+      ingestJSONDataset(data, sourceLabel = "ScratchableAI") {
+        let count = 0;
+        if (data && typeof data === "object" && !Array.isArray(data)) {
+          if (data.facts && typeof data.facts === "object") {
+            for (const [k, v] of Object.entries(data.facts)) {
+              this.learnFact(k, v);
+              count++;
+            }
+          }
+          if (Array.isArray(data.qa_pairs)) {
+            for (const item of data.qa_pairs) {
+              if (item.prompt && item.response) {
+                this.learnQA(item.prompt, item.response);
+                count++;
+              }
+            }
+          }
+          // Handle flat key-value dictionaries (common in Scratch AI datasets)
+          if (!data.facts && !data.qa_pairs) {
+            for (const [k, v] of Object.entries(data)) {
+              if (typeof v === "string" || typeof v === "number") {
+                this.learnQA(k, String(v));
+                count++;
+              }
+            }
+          }
+        } else if (Array.isArray(data)) {
+          for (const item of data) {
+            if (typeof item === "object" && item !== null) {
+              const q = item.prompt || item.question || item.input || item.intent || item.key;
+              const a = item.response || item.answer || item.output || item.code || item.value;
+              if (q && a) {
+                this.learnQA(String(q), String(a));
+                count++;
+              }
+            }
+          }
+        }
+        return count;
+      }
+
+      autoLearnFromText(apiKey, rawText, sourceName = "Text") {
         if (!this.validateKey(apiKey)) throw new Error("Invalid API key. Click 'New Key' first.");
-        if (!rawText || !rawText.trim()) throw new Error("Paste some text first.");
+        if (!rawText || !rawText.trim()) throw new Error("No text provided.");
+
+        const trimmed = rawText.trim();
+        // If valid JSON, parse via dataset ingester
+        if ((trimmed.startsWith("{") && trimmed.endsWith("}")) || (trimmed.startsWith("[") && trimmed.endsWith("]"))) {
+          try {
+            const parsed = JSON.parse(trimmed);
+            const jsonCount = this.ingestJSONDataset(parsed, sourceName);
+            if (jsonCount > 0) return jsonCount;
+          } catch (_) {}
+        }
 
         let learnedCount = 0;
-        let text = rawText.trim();
+        let text = trimmed;
 
-        const fenceRegex = /([^\n`]+)\n```([a-zA-Z0-9+#-]*)\n([\s\(\S\)]*?)```/g;
+        const fenceRegex = /([^\n`]+)\n```([a-zA-Z0-9+#-]*)\n([\s\S]*?)```/g;
         let match;
         while ((match = fenceRegex.exec(text)) !== null) {
           const promptLine = match[1].replace(/[:#-]+\$/, "").trim();
@@ -382,7 +411,7 @@
 
         const blocks = text.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
         for (const block of blocks) {
-          const qaMatch = block.match(/^Q:\s*(.+?)\n+A:\s*([\s\(\S\)]+)\$/i);
+          const qaMatch = block.match(/^Q:\s*(.+?)\n+A:\s*([\s\S]+)$/i);
           if (qaMatch) {
             this.learnQA(qaMatch[1], qaMatch[2]);
             learnedCount++;
@@ -391,15 +420,15 @@
 
           const sentences = block.split(/(?<=[.!?])\s+/);
           for (const s of sentences) {
-            const factMatch = s.match(/^([A-Za-z0-9\s_+#-]{2,40})\s+is\s+(.+?)[\.!]?\$/i);
-            if (factMatch && !/^(this|it|that|there|here|what|how|why)\$/i.test(factMatch[1].trim())) {
+            const factMatch = s.match(/^([A-Za-z0-9\s_+#-]{2,40})\s+is\s+(.+?)[\.!]?$/i);
+            if (factMatch && !/^(this|it|that|there|here|what|how|why)$/i.test(factMatch[1].trim())) {
               this.learnFact(factMatch[1], factMatch[2]);
               learnedCount++;
             }
           }
 
           if (sentences.length >= 2 && block.length > 30) {
-            const topicPrompt = sentences[0].replace(/[\.!:]+\$/, "");
+            const topicPrompt = sentences[0].replace(/[\.!:]+$/, "");
             this.learnQA(topicPrompt, block);
             learnedCount++;
           }
@@ -408,7 +437,7 @@
       }
 
       async autoLearnFromWikipedia(query) {
-        const cleanTopic = query.replace(/^(what is|who is|explain|write|how to|define|tell me about)\s+/i, "").replace(/\?+\$/, "").trim();
+        const cleanTopic = query.replace(/^(what is|who is|explain|write|how to|define|tell me about)\s+/i, "").replace(/\?+$/, "").trim();
         if (!cleanTopic) return null;
 
         try {
@@ -436,14 +465,14 @@
         const text = userInput.trim();
         const lower = text.toLowerCase();
 
-        const factMatch = text.match(/^remember\s+(.+?)\s+is\s+(.+)\$/i);
+        const factMatch = text.match(/^remember\s+(.+?)\s+is\s+(.+)$/i);
         if (factMatch) {
           const res = this.learnFact(factMatch[1], factMatch[2]);
           this.logHistory(text, res);
           return { response: res, idx: null, confidence: "100% (Fact Learned)" };
         }
 
-        const queryMatch = lower.match(/^what\s+is\s+(.+?)[\?\.!]*\$/);
+        const queryMatch = lower.match(/^what\s+is\s+(.+?)[\?\.!]*$/);
         if (queryMatch) {
           const target = this.normalize(queryMatch[1]);
           if (target in this.memory.facts) {
@@ -492,7 +521,67 @@
     window.Atlas = new SelfLearningAI("Atlas");
 
     // =========================================================================
-    // 3. UI, MULTI-LINE TEACHING & REINFORCEMENT
+    // 3. SCRATCHABLEAI REPOSITORY SCANNER & INGESTION
+    // =========================================================================
+    async function ingestScratchableRepo() {
+      const apiKey = keyInput.value.trim();
+      if (!window.Atlas.validateKey(apiKey)) {
+        return alert("Click 'New Key' first to activate your Atlas API key.");
+      }
+
+      const { repo, branch } = window.Atlas.getRepoInfo();
+      const token = document.getElementById("ghToken").value.trim();
+      const status = document.getElementById("repoStatus");
+      status.textContent = `Scanning ${repo} (${branch})...`;
+
+      const headers = { "Accept": "application/vnd.github+json" };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
+      try {
+        const treeUrl = `https://github.com{repo}/git/trees/${branch}?recursive=1`;
+        const res = await fetch(treeUrl, { headers });
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.message || `Cannot access ${repo}. If private, add your GitHub Token below.`);
+        }
+
+        const treeData = await res.json();
+        const validExts = /\.(json|txt|md|py|js|lua|cpp|html|csv)$/i;
+        const files = (treeData.tree || []).filter(item =>
+          item.type === "blob" && validExts.test(item.path) && item.path !== "index.html"
+        );
+
+        let totalLearned = 0;
+        let filesRead = 0;
+
+        for (const file of files) {
+          const rawUrl = `https://githubusercontent.com{repo}/${branch}/${file.path}`;
+          const fileRes = await fetch(rawUrl, { headers: token ? { "Authorization": `Bearer ${token}` } : {} });
+          if (!fileRes.ok) continue;
+
+          const content = await fileRes.text();
+          filesRead++;
+
+          // Store code files by filename so Atlas can explain/return ScratchableAI's own source code
+          if (/\.(py|js|lua|cpp|html)$/i.test(file.path)) {
+            const ext = file.path.split(".").pop();
+            window.Atlas.learnQA(`show ${file.path} code from ScratchableAI`, `\`\`\`${ext}\n${content}\n\`\`\``);
+            totalLearned++;
+          }
+
+          // Also parse text, markdown, and JSON datasets inside the repo
+          totalLearned += window.Atlas.autoLearnFromText(apiKey, content, file.path);
+        }
+
+        status.textContent = `Read ${filesRead} file(s) from ${repo} and learned ${totalLearned} items!`;
+      } catch (err) {
+        status.textContent = "";
+        alert("Repo Sync Error: " + err.message);
+      }
+    }
+
+    // =========================================================================
+    // 4. UI, MULTI-LINE TEACHING & REINFORCEMENT
     // =========================================================================
     const keyInput = document.getElementById("apiKeyInput");
     keyInput.value = localStorage.getItem("atlas_active_key") || "";
@@ -535,7 +624,7 @@
     }
 
     function escapeHtml(str) {
-      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
     function formatResponse(text) {
@@ -616,7 +705,7 @@
       box.innerHTML = `
         <div class="teach-editor">
           <div class="row">
-            <input type="text" id="lang_${msgId}" placeholder="Optional code language (e.g. python, lua, cpp) or leave blank for plain text" />
+            <input type="text" id="lang_${msgId}" placeholder="Optional code language (e.g. python, lua, cpp) or leave blank for text" />
             <button class="green sm" onclick='submitMultiLineTeach(${JSON.stringify(originalPrompt)}, "${msgId}")'>Save to Atlas</button>
           </div>
           <textarea id="fix_${msgId}" rows="5" placeholder="Write multi-line explanation or paste multi-line code here..."></textarea>
@@ -638,7 +727,7 @@
     }
 
     // =========================================================================
-    // 4. MEMORY MANAGER MODAL
+    // 5. MEMORY MANAGER MODAL
     // =========================================================================
     function openMemoryModal() {
       document.getElementById("memoryModal").classList.add("open");
@@ -654,26 +743,22 @@
       const filter = document.getElementById("memSearch").value.toLowerCase().trim();
       let html = "";
 
-      // Facts Section
       const factKeys = Object.keys(window.Atlas.memory.facts).filter(k =>
-        !filter || k.includes(filter) || window.Atlas.memory.facts[k].toLowerCase().includes(filter)
+        !filter || k.includes(filter) || String(window.Atlas.memory.facts[k]).toLowerCase().includes(filter)
       );
       html += `<h3 style="margin:4px 0; font-size:0.9rem; color:#58a6ff;">Facts (${factKeys.length})</h3>`;
       for (const k of factKeys) {
-        const safeKey = escapeHtml(k);
-        const safeVal = escapeHtml(window.Atlas.memory.facts[k]);
         html += `
           <div class="mem-card">
             <div class="row" style="justify-content:space-between;">
-              <strong>${safeKey}</strong>
+              <strong>${escapeHtml(k)}</strong>
               <button class="red sm" onclick='deleteFact(${JSON.stringify(k)})'>Delete</button>
             </div>
-            <input type="text" value="${safeVal}" onchange='updateFact(${JSON.stringify(k)}, this.value)' />
+            <input type="text" value="${escapeHtml(window.Atlas.memory.facts[k])}" onchange='updateFact(${JSON.stringify(k)}, this.value)' />
           </div>
         `;
       }
 
-      // Q&A Pairs Section
       html += `<h3 style="margin:10px 0 4px; font-size:0.9rem; color:#3fb950;">Learned Q&A Pairs (${window.Atlas.memory.qa_pairs.length})</h3>`;
       window.Atlas.memory.qa_pairs.forEach((item, idx) => {
         if (filter && !item.prompt.toLowerCase().includes(filter) && !item.response.toLowerCase().includes(filter)) return;
@@ -720,43 +805,42 @@
     }
 
     // =========================================================================
-    // 5. GITHUB REPOSITORY AUTO-SYNC (GitHub Contents API)
+    // 6. GITHUB REPOSITORY PUSH & EXPORT
     // =========================================================================
     function loadGhConfig() {
       const cfg = JSON.parse(localStorage.getItem("atlas_gh_sync") || "{}");
-      document.getElementById("ghRepo").value = cfg.repo || "";
-      document.getElementById("ghPath").value = cfg.path || "ai_memory.json";
+      document.getElementById("ghRepo").value = cfg.repo || "Sputed/ScratchableAI";
+      document.getElementById("ghBranch").value = cfg.branch || "main";
       document.getElementById("ghToken").value = cfg.token || "";
       document.getElementById("autoPushToggle").checked = !!cfg.autoPush;
     }
 
     function saveGhConfig() {
       localStorage.setItem("atlas_gh_sync", JSON.stringify({
-        repo: document.getElementById("ghRepo").value.trim(),
-        path: document.getElementById("ghPath").value.trim() || "ai_memory.json",
+        repo: document.getElementById("ghRepo").value.trim() || "Sputed/ScratchableAI",
+        branch: document.getElementById("ghBranch").value.trim() || "main",
         token: document.getElementById("ghToken").value.trim(),
         autoPush: document.getElementById("autoPushToggle").checked
       }));
     }
 
     async function pushMemoryToGitHub(silent = false) {
-      const repo = document.getElementById("ghRepo").value.trim();
-      const path = document.getElementById("ghPath").value.trim() || "ai_memory.json";
+      const { repo, branch } = window.Atlas.getRepoInfo();
+      const path = "ai_memory.json";
       const token = document.getElementById("ghToken").value.trim();
       const status = document.getElementById("ghStatus");
 
-      if (!repo || !token) {
-        if (!silent) alert("Enter your GitHub 'owner/repo' and Personal Access Token first.");
+      if (!token) {
+        if (!silent) alert("Enter your GitHub Personal Access Token first.");
         return;
       }
 
-      status.textContent = "Syncing ai_memory.json to GitHub...";
+      status.textContent = `Pushing ai_memory.json to ${repo}...`;
       const apiUrl = `https://github.com{repo}/contents/${path}`;
 
       try {
-        // 1. Check if file already exists to get its SHA
         let sha = null;
-        const getRes = await fetch(apiUrl, {
+        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, {
           headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json" }
         });
         if (getRes.ok) {
@@ -764,13 +848,13 @@
           sha = existing.sha;
         }
 
-        // 2. Encode JSON safely in UTF-8 Base64
         const jsonStr = JSON.stringify(window.Atlas.memory, null, 2);
         const contentBase64 = btoa(unescape(encodeURIComponent(jsonStr)));
 
         const putBody = {
           message: `Atlas auto-sync memory (${new Date().toISOString()})`,
-          content: contentBase64
+          content: contentBase64,
+          branch
         };
         if (sha) putBody.sha = sha;
 
@@ -789,7 +873,7 @@
           throw new Error(errData.message || "GitHub API error");
         }
 
-        status.textContent = `Synced to GitHub (${new Date().toLocaleTimeString()})!`;
+        status.textContent = `Saved to ${repo}/${path} (${new Date().toLocaleTimeString()})!`;
       } catch (err) {
         status.textContent = "";
         if (!silent) alert("GitHub Sync Failed: " + err.message);
